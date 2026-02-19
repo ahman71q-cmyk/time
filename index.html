@@ -1,0 +1,203 @@
+<!doctype html>
+    <html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>حاسبة المواصلات</title>
+
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css" >
+  </head>
+
+
+<body>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    
+
+    
+    <div class="container">
+        <h1> حاسبة تكاليف الرحلات</h1>
+
+        <div class="input-section">
+            <h2>إضافة رحلة جديدة</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📍 من</label>
+                    <input type="text" id="fromLocation" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label>🏁 إلى</label>
+                    <input type="text" id="toLocation" placeholder=" ">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>⏱️ الوقت (بالدقائق)</label>
+                    <input type="number" id="tripTime" placeholder=" ">
+                </div>
+                <div class="form-group">
+                    <label>💰 التكلفة (بالجنيه)</label>
+                    <input type="number" id="tripCost" placeholder=" ">
+                </div>
+            </div>
+            <button class="btn" onclick="addTrip()">➕ إضافة رحلة</button>
+        </div>
+
+        <div class="trips-container">
+            <div class="trips-header">
+                <h3>📋 الرحلات المسجلة</h3>
+                <span class="trip-count" id="tripCount">0 رحلات</span>
+            </div>
+            <div id="tripsList">
+
+
+                <!-- هيتم إضافة الرحلات هنا -->
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-header">📊 الملخص النهائي</div>
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>عدد الرحلات</h3>
+                    <div class="value" id="totalTrips">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>إجمالي الوقت</h3>
+                    <div class="value" id="totalTime">0</div>
+                </div>
+            </div>
+            <div class="total-cost" id="totalCost">
+                0 جنيه
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة لتخزين الرحلات
+        let trips = [];
+
+        // دالة إضافة رحلة جديدة
+        function addTrip() {
+            const fromLocation = document.getElementById('fromLocation').value;
+            const toLocation = document.getElementById('toLocation').value;
+            const tripTime = document.getElementById('tripTime').value;
+            const tripCost = document.getElementById('tripCost').value;
+
+            // التحقق من المدخلات
+            if (!fromLocation || !toLocation || !tripTime || !tripCost) {
+                alert('الرجاء إدخال جميع البيانات');
+                return;
+            }
+
+            if (tripTime <= 0 || tripCost <= 0) {
+                alert('الرجاء إدخال قيم موجبة');
+                return;
+            }
+
+            // إضافة الرحلة
+            const newTrip = {
+                id: Date.now(),
+                from: fromLocation,
+                to: toLocation,
+                time: parseInt(tripTime),
+                cost: parseInt(tripCost)
+            };
+
+            trips.push(newTrip);
+            
+            // تحديث العرض
+            displayTrips();
+            updateSummary();
+
+            // مسح الحقول
+            document.getElementById('fromLocation').value = '';
+            document.getElementById('toLocation').value = '';
+            document.getElementById('tripTime').value = '';
+            document.getElementById('tripCost').value = '';
+        }
+
+        // دالة عرض الرحلات
+        function displayTrips() {
+            const tripsList = document.getElementById('tripsList');
+            
+            if (trips.length === 0) {
+                tripsList.innerHTML = '<div class="empty-message">🚗 لا توجد رحلات حتى الآن<br>أضف رحلتك الأولى</div>';
+                return;
+            }
+
+            let tripsHtml = '';
+            
+            // ترتيب الرحلات من الأحدث للأقدم
+            const sortedTrips = [...trips].reverse();
+            
+            sortedTrips.forEach(trip => {
+                tripsHtml += `
+                    <div class="trip-item">
+                        <div class="trip-main-info">
+                            <div class="trip-location">
+                                <span class="location-icon">📍</span>
+                                <span class="location-text">${trip.from}</span>
+                            </div>
+                            <div class="trip-location">
+                                <span class="arrow">←</span>
+                                <span class="location-icon">🏁</span>
+                                <span class="location-text">${trip.to}</span>
+                            </div>
+                            <div class="trip-detail">
+                                <span class="detail-icon">⏱️</span>
+                                <span class="detail-value">الوقت: <span>${trip.time} دقيقة</span></span>
+                            </div>
+                            <div class="trip-cost">💰 ${trip.cost} جنيه</div>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTrip(${trip.id})">✖ حذف الرحلة</button>
+                    </div>
+                `;
+            });
+
+            tripsList.innerHTML = tripsHtml;
+        }
+
+        // دالة حذف رحلة
+        function deleteTrip(tripId) {
+            if (confirm('هل أنت متأكد من حذف هذه الرحلة؟')) {
+                trips = trips.filter(trip => trip.id !== tripId);
+                displayTrips();
+                updateSummary();
+            }
+        }
+
+        // دالة تحديث الملخص
+        function updateSummary() {
+            const totalTrips = trips.length;
+            let totalTime = 0;
+            let totalCost = 0;
+
+            trips.forEach(trip => {
+                totalTime += trip.time;
+                totalCost += trip.cost;
+            });
+
+            // تحديث العرض
+            document.getElementById('tripCount').textContent = totalTrips + (totalTrips === 1 ? ' رحلة' : ' رحلات');
+            document.getElementById('totalTrips').textContent = totalTrips;
+            document.getElementById('totalTime').textContent = totalTime + ' دقيقة';
+            document.getElementById('totalCost').textContent = totalCost + ' جنيه';
+        }
+
+        // إضافة بعض الرحلات التجريبية للعرض
+        
+
+        // إضافة عينات عند تحميل الصفحة
+        window.onload = function() {
+            addSampleTrips();
+        };
+    </script>
+</body>
+</html>
+</body>
+</html>
+  </body>
+</html>
